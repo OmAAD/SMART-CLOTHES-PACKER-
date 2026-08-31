@@ -1,0 +1,14 @@
+# T11 Smart Packing List Agent
+
+The **Smart Packing List Agent** is a travel assistant that creates a packing list according to the user's trip type and the weather at the destination. It uses two tools: 
+`check_weather(city)`, which checks the weather conditions of the destination.
+`add_item(item)`, which adds required items to the packing list.
+ The agent does not follow a fixed list. It first checks the weather and then decides which items are appropriate for the trip.
+
+The agent's memory remembers the user's trip type and the items that have already been added. This allows the agent to maintain the packing list across multiple steps and avoid forgetting previously selected items. For example, if the user is going on a cold-weather trip, the agent can remember that the trip is for a cold destination and that items such as a jacket, gloves, and warm clothes have already been added.
+
+FAILURE : One honest failure during development was that the weather tool did not always return usable weather information when the city name or weather response was unavailable. We handled this by adding error handling so the agent could recognize the failed weather lookup instead of pretending that the information was correct. It then asked for a valid destination or used a safe fallback response. 
+Who-did-what: 
+[Member 1] developed the agent and memory
+ [Member 2] implemented and tested the tools, 
+ [Member 3] prepared the notebook demo and documentation.

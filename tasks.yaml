@@ -1,0 +1,69 @@
+---
+check_weather_task:
+  description: |-
+    Search for the current and upcoming weather forecast in {destination_city} for the next {trip_duration_days} days. Use web search to find reliable weather data. Extract and report:
+    - Daily temperature range (min/max in °C)
+    - Precipitation chance (% and type: rain, snow, thunderstorms)
+    - Humidity levels
+    - Wind conditions
+    - UV index
+    - Overall weather pattern (e.g., sunny mornings/rainy afternoons)
+
+    This is the `check_weather({destination_city})` step. Think practically: what does this weather mean for a {trip_type} traveler?
+  expected_output: |-
+    A structured weather summary report for {destination_city} over {trip_duration_days} days, including:
+    - Temperature range (°C, min/max per day or avg range)
+    - Precipitation: chance percentage and type
+    - Humidity level (low/medium/high)
+    - Wind: calm/moderate/strong
+    - UV index level
+    - Overall packing-relevant summary (e.g., "Expect afternoon rain showers; mornings sunny and warm at 28°C. UV is high. No cold nights.")
+  agent: travel_weather_intelligence_specialist
+build_packing_list_task:
+  description: |-
+    Using the weather summary from the previous task and the trip type ({trip_type}), build a fully reasoned, categorized packing list for a {trip_duration_days}-day trip to {destination_city}.
+
+    Do NOT use a fixed template. Instead, reason through each category step by step:
+    1. Read the weather conditions carefully.
+    2. For each potential item, decide: does the weather or trip type justify adding it?
+    3. Use web search to research packing best practices for "{trip_type} trips in [weather conditions]" to validate your decisions.
+    4. Simulate the `add_item(item)` decision: only add items you can justify.
+
+    Categories to reason through: Clothing, Footwear, Toiletries & Health, Gear & Accessories, Documents & Essentials, Tech & Gadgets, Trip-Type Specific items.
+  expected_output: "A categorized packing list with reasoning for each item, formatted
+    as:\n\n**\U0001F324️ Weather Context:** [1-2 line summary]\n**\U0001F392 Packing
+    List for {trip_type} trip to {destination_city} ({trip_duration_days} days)**\n\nFor
+    each category (Clothing, Footwear, Toiletries, Gear, Documents, Tech, Trip-Specific):\n-
+    Item name → *Reason: [why this weather/trip type demands it]*\n\nTotal item count
+    at the end."
+  agent: intelligent_packing_advisor
+  context:
+  - check_weather_task
+forgot_something_check_task:
+  description: |-
+    You are the final quality-check before the traveler packs their bag. Review the packing list from the previous task for a {trip_type} trip to {destination_city} lasting {trip_duration_days} days.
+
+    Steps:
+    1. Search the web for authoritative packing checklists specific to "{trip_type}" travel.
+    2. Cross-reference every item category against the generated list.
+    3. Identify items that are:
+       - Completely missing from the list
+       - Under-represented (e.g., only 1 pair of shoes for a 10-day hiking trip)
+       - Trip-type critical (e.g., business trip missing a power adapter or formal shoes)
+    4. For each missing item, explain clearly WHY it matters for this specific trip and weather combination.
+  expected_output: |-
+    A final consolidated output containing two sections:
+
+    **✅ Final Verified Packing List**
+    [The complete, updated list incorporating any additions — clean and categorized]
+
+    **⚠️ Forgot Something?**
+    A list of missed or under-packed items, each with:
+    - Item name
+    - Category
+    - Why it matters: [specific reason tied to trip type or weather]
+
+    If nothing was missed, state: "✅ Packing list is complete — nothing critical was found missing!"
+  agent: travel_checklist_auditor
+  context:
+  - build_packing_list_task
